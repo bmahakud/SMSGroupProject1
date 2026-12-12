@@ -16,6 +16,8 @@ import {
   Scale,
 } from 'lucide-react';
 import { fetchBackendProjects, ProjectTaskMonthlyDistribution } from '../lib/api';
+import { DownloadPDFButton } from './common/DownloadPDFButton';
+import { exportPdfReport } from '../utils/pdfExport';
 
 export const BackendProjectProgress: React.FC = () => {
   const [projects, setProjects] = useState<any[]>([]);
@@ -116,6 +118,197 @@ export const BackendProjectProgress: React.FC = () => {
     return monthsList;
   };
 
+  const handleExportProjectProgressPdf = async () => {
+    let totalHoursAll = 0;
+    let totalTasksCount = 0;
+
+    const projectSummaryRows = projects.map((proj, pIdx) => {
+      const customerName = proj.customer_name || proj.customerName || proj.project_name || proj.projectName || `Customer #${pIdx + 1}`;
+      const wbsNo = proj.wbs_no || proj.wbsNo || proj.project_number || proj.projectNumber || `WBS-2026-00${pIdx + 1}`;
+      const projectCode = proj.project_code || proj.projectCode || wbsNo;
+      const location = proj.location || 'N/A';
+      const eqName = proj.equipment_name || proj.equipmentName || 'N/A';
+      const eqWeight = proj.equipment_weight || proj.equipmentWeight;
+      const fabWeight = proj.fabrication_weight || proj.fabricationWeight;
+      const manager = proj.project_manager || proj.projectManager || 'N/A';
+      const zeroDate = proj.zero_date || proj.startDate || 'N/A';
+      const cdd = proj.cdd || proj.endDate || 'N/A';
+      const edd = proj.edd || proj.edd_date || '—';
+      const totalHours = Number(proj.total_planned_hours || proj.plannedHours || 0);
+      totalHoursAll += totalHours;
+
+      return [
+        pIdx + 1,
+        wbsNo,
+        projectCode,
+        customerName,
+        location,
+        eqName,
+        eqWeight && eqWeight !== 'N/A' ? `${Number(eqWeight).toLocaleString()} kg` : 'N/A',
+        fabWeight ? `${Number(fabWeight).toLocaleString()} kg` : '—',
+        manager,
+        zeroDate,
+        cdd,
+        edd,
+        `${totalHours.toLocaleString()} hrs`,
+      ];
+    });
+
+    const taskMonthlyRows: Array<Array<string | number>> = [];
+    projects.forEach((proj, pIdx) => {
+      const customerName = proj.customer_name || proj.customerName || proj.project_name || proj.projectName || `Customer #${pIdx + 1}`;
+      const wbsNo = proj.wbs_no || proj.wbsNo || proj.project_number || proj.projectNumber || `WBS-2026-00${pIdx + 1}`;
+      const zeroDate = proj.zero_date || proj.startDate || 'N/A';
+      const totalHours = Number(proj.total_planned_hours || proj.plannedHours || 0);
+
+      let tasksList: any[] = [];
+      if (proj.tasks && proj.tasks.length > 0) {
+        tasksList = proj.tasks;
+      } else if (proj.task) {
+        tasksList = [{
+          task_name: proj.task,
+          allocated_hours: totalHours,
+          duration_months: 3,
+          location: proj.location || '',
+        }];
+      }
+
+      tasksList.forEach((taskItem) => {
+        totalTasksCount += 1;
+        const tName = taskItem.task_name || taskItem.name || taskItem.task || 'Welding';
+        const tHours = Number(taskItem.allocated_hours || taskItem.hours || totalHours);
+        const tDuration = Number(taskItem.duration_months || taskItem.duration || 3);
+        const tLoc = taskItem.location || proj.location || '—';
+
+        const distributions: ProjectTaskMonthlyDistribution[] =
+          taskItem.monthly_distributions && taskItem.monthly_distributions.length > 0
+            ? taskItem.monthly_distributions
+            : getWeldingDistribution(tHours, tDuration, zeroDate);
+
+        distributions.forEach((m) => {
+          const ruleLabel = Math.abs(m.percentage - 15.0) < 0.1 ? '15% Ramp-up' : 'Equal Split';
+          taskMonthlyRows.push([
+            `${customerName} (${wbsNo})`,
+            tName,
+            tLoc,
+            `${tHours.toLocaleString()} hrs`,
+            `${tDuration} mo`,
+            `Month ${m.month_index} (${m.month_label})`,
+            `${m.hours.toLocaleString()} hrs`,
+            `${m.percentage}% (${ruleLabel})`,
+          ]);
+        });
+      });
+    });
+
+    await exportPdfReport({
+      title: 'Project Planning & Monthly Task Breakdown Summary',
+      subtitle: 'Detailed record of all planned projects and calculated task-based monthly capacity distributions.',
+      fileName: 'SMS_Summary_Project_Task_Breakdown.pdf',
+      reportId: 'SUM-PRJ-TASKS',
+      orientation: 'landscape',
+      planningPeriod: 'All Active Project Horizons',
+      filters: [
+        { label: 'Total Projects', value: String(projects.length) },
+        { label: 'Total Tasks', value: String(totalTasksCount) },
+        { label: 'Distribution Rows', value: String(taskMonthlyRows.length) },
+      ],
+      sections: [
+        {
+          type: 'kpiGrid',
+          title: 'Project Task Breakdown Overview',
+          columns: 3,
+          items: [
+            {
+              label: 'Planned Projects',
+              value: `${projects.length}`,
+              subtext: 'Merged backend & saved projects',
+              accentColor: [2, 132, 199],
+            },
+            {
+              label: 'Total Tasks Tracked',
+              value: `${totalTasksCount}`,
+              subtext: 'Across all projects',
+              accentColor: [37, 99, 235],
+            },
+            {
+              label: 'Total Planned Hours',
+              value: `${totalHoursAll.toLocaleString()} hrs`,
+              subtext: 'Cumulative project workload',
+              accentColor: [5, 150, 105],
+            },
+          ],
+        },
+        {
+          type: 'table',
+          title: `Planned Projects Overview (${projects.length})`,
+          fontSize: 6.8,
+          cellPadding: 1.5,
+          head: [[
+            'S.No.',
+            'WBS No.',
+            'Project Code',
+            'Customer',
+            'Location',
+            'Equipment',
+            'Eq. Weight',
+            'Fab. Weight',
+            'Manager',
+            'Zero Date',
+            'CDD',
+            'EDD',
+            'Total Hrs',
+          ]],
+          body: projectSummaryRows,
+          foot: [[
+            '',
+            `TOTAL (${projects.length})`,
+            '',
+            '',
+            '',
+            '',
+            '',
+            '',
+            '',
+            '',
+            '',
+            '',
+            `${totalHoursAll.toLocaleString()} hrs`,
+          ]],
+          columnStyles: {
+            0: { halign: 'center', cellWidth: 10 },
+            11: { halign: 'center' },
+            12: { halign: 'right', fontStyle: 'bold' },
+          },
+        },
+        {
+          type: 'table',
+          title: 'Calculated Monthly Task Hours Distribution',
+          subtitle: 'Task-level monthly ramp-up schedule per project.',
+          fontSize: 7.4,
+          head: [[
+            'Project (WBS)',
+            'Task',
+            'Location',
+            'Allocated Hrs',
+            'Duration',
+            'Month',
+            'Monthly Hrs',
+            'Share & Rule',
+          ]],
+          body: taskMonthlyRows,
+          columnStyles: {
+            0: { fontStyle: 'bold' },
+            3: { halign: 'right' },
+            4: { halign: 'center' },
+            6: { halign: 'right', fontStyle: 'bold' },
+            7: { halign: 'right' },
+          },
+        },
+      ],
+    });
+  };
+
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
       
@@ -163,24 +356,33 @@ export const BackendProjectProgress: React.FC = () => {
             </div>
           </div>
 
-          <button
-            onClick={loadProjects}
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '0.4rem',
-              padding: '0.55rem 1rem',
-              background: '#e0f2fe',
-              border: '1px solid #0284c7',
-              borderRadius: '8px',
-              color: '#0284c7',
-              fontSize: '0.78rem',
-              fontWeight: 700,
-              cursor: 'pointer',
-            }}
-          >
-            <RefreshCw size={14} className={loadingProjects ? 'animate-spin' : ''} /> Refresh Summary
-          </button>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', flexWrap: 'wrap' }}>
+            <button
+              onClick={loadProjects}
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '0.4rem',
+                padding: '0.55rem 1rem',
+                background: '#e0f2fe',
+                border: '1px solid #0284c7',
+                borderRadius: '8px',
+                color: '#0284c7',
+                fontSize: '0.78rem',
+                fontWeight: 700,
+                cursor: 'pointer',
+              }}
+            >
+              <RefreshCw size={14} className={loadingProjects ? 'animate-spin' : ''} /> Refresh Summary
+            </button>
+
+            <DownloadPDFButton
+              onExport={handleExportProjectProgressPdf}
+              label="Download PDF"
+              disabled={projects.length === 0 || loadingProjects}
+              title="Download Project Planning Breakdown & Task Progress Summary as PDF"
+            />
+          </div>
         </div>
       </div>
 

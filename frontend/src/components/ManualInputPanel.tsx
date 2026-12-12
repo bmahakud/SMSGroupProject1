@@ -23,6 +23,8 @@ import {
   deleteCapacityPlan,
 } from "../lib/api";
 import { MonthlyTaskBreakdown } from "./MonthlyTaskBreakdown";
+import { DownloadPDFButton } from "./common/DownloadPDFButton";
+import { exportPdfReport, PdfReportSection } from "../utils/pdfExport";
 
 export interface DepartmentTaskInput {
   id: string;
@@ -529,6 +531,168 @@ export const ManualInputPanel: React.FC<ManualInputPanelProps> = ({
     inputsSummary?.total_days_in_year ??
     365;
 
+  const handleExportCapacityPlanningPdf = async () => {
+    const activePlan = plans.find((p) => p.plan_id === activePlanId);
+    const planLabel = activePlan?.name || `Capacity Plan ${year}`;
+    const planHorizon = activePlan?.horizon || `Aug ${year} - Jul ${year + 1}`;
+
+    const taskAllocationRows = tasks.map((task, idx) => {
+      const sharePct =
+        annualHours > 0 ? ((task.hours / annualHours) * 100).toFixed(1) : "0.0";
+      const taskDaily =
+        dailyAvailableHours *
+        (task.hours / (totalAllocatedTaskHours || 1));
+      return [
+        idx + 1,
+        task.name,
+        task.category,
+        `${Number(task.hours || 0).toLocaleString()} hrs`,
+        `${sharePct}%`,
+        `${taskDaily.toFixed(2)} hrs/day`,
+      ];
+    });
+
+    const sections: PdfReportSection[] = [
+      {
+        type: "keyValueGrid",
+        title: "Active Capacity Plan Configuration",
+        columns: 3,
+        items: [
+          { label: "Capacity Plan Name", value: planLabel },
+          { label: "Plan Horizon", value: planHorizon },
+          { label: "Target Planning Year", value: `${year} (${daysInYear} days)` },
+        ],
+      },
+      {
+        type: "kpiGrid",
+        title: "Plant Capacity Metrics",
+        columns: 4,
+        items: [
+          {
+            label: "Annual Plant Hours",
+            value: `${annualHours.toLocaleString()} hrs`,
+            subtext: `Year ${year}`,
+            accentColor: [2, 132, 199],
+          },
+          {
+            label: "Daily Available Capacity",
+            value: `${dailyAvailableHours.toFixed(2)} hrs/day`,
+            subtext: `${annualHours.toLocaleString()} / ${daysInYear} days`,
+            accentColor: [5, 150, 105],
+          },
+          {
+            label: "Total Task Workload",
+            value: `${totalAllocatedTaskHours.toLocaleString()} hrs`,
+            subtext: `${tasks.length} active departments`,
+            accentColor: [37, 99, 235],
+          },
+          {
+            label: "Plan Status",
+            value: activePlan?.is_active ? "Active Plan" : "Draft / Preview",
+            subtext: activePlan?.plan_id || "Manual Configuration",
+            accentColor: [15, 53, 84],
+          },
+        ],
+      },
+      {
+        type: "table",
+        title: "Department Annual Workload Allocation",
+        fontSize: 8.2,
+        head: [[
+          "#",
+          "Department / Task",
+          "Category",
+          "Annual Workload (hrs)",
+          "Share (%)",
+          "Daily Capacity (hrs/day)",
+        ]],
+        body: taskAllocationRows,
+        foot: [[
+          "",
+          "TOTAL PLANT WORKLOAD",
+          `${tasks.length} Departments`,
+          `${totalAllocatedTaskHours.toLocaleString()} hrs`,
+          "100.0%",
+          `${dailyAvailableHours.toFixed(2)} hrs/day`,
+        ]],
+        columnStyles: {
+          0: { halign: "center", cellWidth: 10 },
+          1: { fontStyle: "bold" },
+          3: { halign: "right", fontStyle: "bold" },
+          4: { halign: "right" },
+          5: { halign: "right" },
+        },
+      },
+    ];
+
+    if (calculationResult && calculationResult.monthly_calculations?.length) {
+      const monthlyCalcs = calculationResult.monthly_calculations;
+      const calcTasks = monthlyCalcs[0]?.tasks || [];
+      const monthlyRows = monthlyCalcs.map((month) => [
+        month.month,
+        `${month.days_in_month}d`,
+        month.monthly_available_hours.toLocaleString(),
+        ...calcTasks.map((ct) => {
+          const found = month.tasks.find((item) => item.id === ct.id);
+          return (found?.monthly_hours ?? 0).toLocaleString();
+        }),
+      ]);
+
+      const monthlyFoot = [
+        "TOTAL ANNUAL",
+        `${daysInYear}d`,
+        annualHours.toLocaleString(),
+        ...calcTasks.map((ct) => {
+          const sum = monthlyCalcs.reduce((acc, m) => {
+            const found = m.tasks.find((item) => item.id === ct.id);
+            return acc + (found?.monthly_hours || 0);
+          }, 0);
+          return Math.round(sum).toLocaleString();
+        }),
+      ];
+
+      const mColStyles: Record<number, { halign?: "left" | "center" | "right"; fontStyle?: "normal" | "bold" }> = {
+        0: { halign: "left", fontStyle: "bold" },
+        1: { halign: "center" },
+        2: { halign: "right", fontStyle: "bold" },
+      };
+      calcTasks.forEach((_, idx) => {
+        mColStyles[3 + idx] = { halign: "right" };
+      });
+
+      sections.push({
+        type: "table",
+        title: `Calculated Monthly Task Hours Breakdown (${year})`,
+        subtitle: `Formula: Annual Task Hours / ${daysInYear} days x Days in Month`,
+        fontSize: 7.8,
+        head: [[
+          "Month",
+          "Days",
+          "Monthly Avl (hrs)",
+          ...calcTasks.map((t) => `${t.name} (hrs)`),
+        ]],
+        body: monthlyRows,
+        foot: [monthlyFoot],
+        columnStyles: mColStyles,
+      });
+    }
+
+    await exportPdfReport({
+      title: "Capacity Planning Report & Monthly Allocation",
+      subtitle: "Annual Plant Capacity, Department Workload Distribution & 12-Month Breakdown",
+      fileName: `SMS_Capacity_Planning_${year}.pdf`,
+      reportId: `CAP-PLAN-${year}`,
+      orientation: tasks.length > 5 ? "landscape" : "portrait",
+      planningPeriod: `${year} (${planHorizon})`,
+      filters: [
+        { label: "Active Plan", value: planLabel },
+        { label: "Planning Year", value: String(year) },
+        { label: "Total Annual Hours", value: `${annualHours.toLocaleString()} hrs` },
+      ],
+      sections,
+    });
+  };
+
   /*
    * ---------------------------------------------------------
    * UI
@@ -613,6 +777,13 @@ export const ManualInputPanel: React.FC<ManualInputPanelProps> = ({
             Configure annual workload hours and planning year. Switch between saved capacity plan versions or save new target scenarios.
           </p>
         </div>
+
+        <DownloadPDFButton
+          onExport={handleExportCapacityPlanningPdf}
+          label="Download Capacity Plan PDF"
+          disabled={isCalculating}
+          title="Download complete Capacity Planning configuration and monthly breakdown as PDF"
+        />
       </div>
 
       {/* SAVED CAPACITY PLANS TOOLBAR */}

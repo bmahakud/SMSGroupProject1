@@ -1,6 +1,8 @@
 import React from "react";
 import { Calculator } from "lucide-react";
 import { ManualCalculationResponse } from "../lib/api";
+import { DownloadPDFButton } from "./common/DownloadPDFButton";
+import { exportPdfReport } from "../utils/pdfExport";
 
 interface MonthlyTaskBreakdownProps {
   calculationResult?: ManualCalculationResponse | null;
@@ -79,6 +81,106 @@ export const MonthlyTaskBreakdown: React.FC<
   const dailyAvailableHours =
     inputs?.daily_available_hours || 0;
 
+  const handleExportMonthlyBreakdownPdf = async () => {
+    const bodyRows = monthlyCalculations.map((month) => [
+      month.month,
+      `${month.days_in_month}d`,
+      month.monthly_available_hours.toLocaleString(),
+      ...tasks.map((task) => {
+        const found = month.tasks.find((item) => item.id === task.id);
+        return (found?.monthly_hours ?? 0).toLocaleString();
+      }),
+    ]);
+
+    const footRow = [
+      "TOTAL ANNUAL",
+      `${daysInYear}d`,
+      annualHours.toLocaleString(),
+      ...tasks.map((task) => {
+        const annualTaskTotal = monthlyCalculations.reduce((total, month) => {
+          const found = month.tasks.find((item) => item.id === task.id);
+          return total + (found?.monthly_hours || 0);
+        }, 0);
+        return Math.round(annualTaskTotal).toLocaleString();
+      }),
+    ];
+
+    const colStyles: Record<number, { halign?: "left" | "center" | "right"; fontStyle?: "normal" | "bold" }> = {
+      0: { halign: "left", fontStyle: "bold" },
+      1: { halign: "center" },
+      2: { halign: "right", fontStyle: "bold" },
+    };
+    tasks.forEach((_, idx) => {
+      colStyles[3 + idx] = { halign: "right" };
+    });
+
+    const isWide = tasks.length > 5;
+
+    await exportPdfReport({
+      title: "Capacity Planning Summary — Monthly Task Hours Breakdown",
+      subtitle: "Plant-wide Annual Available Capacity & Monthly Department Task Hours Breakdown (All 12 Months)",
+      fileName: `SMS_Capacity_Summary_${year}.pdf`,
+      reportId: `CAP-SUM-${year}`,
+      orientation: isWide ? "landscape" : "portrait",
+      planningPeriod: `Planning Year ${year} (${daysInYear} days)`,
+      filters: [
+        { label: "Planning Year", value: String(year) },
+        { label: "Departments / Tasks", value: String(tasks.length) },
+        { label: "Formula", value: `Annual Task Hours / ${daysInYear} x Days in Month` },
+      ],
+      sections: [
+        {
+          type: "kpiGrid",
+          title: "Plant-Wide Annual Capacity Summary",
+          columns: 3,
+          items: [
+            {
+              label: "Annual Plant Hours",
+              value: `${annualHours.toLocaleString()} hrs`,
+              subtext: `Total capacity for ${year}`,
+              accentColor: [2, 132, 199],
+            },
+            {
+              label: "Daily Available Hours",
+              value: `${dailyAvailableHours.toFixed(2)} hrs/day`,
+              subtext: `Based on ${daysInYear} days/year`,
+              accentColor: [5, 150, 105],
+            },
+            {
+              label: "Planning Year",
+              value: `${year}`,
+              subtext: inputs?.is_leap_year ? "Leap Year (366 days)" : "Standard Year (365 days)",
+              accentColor: [15, 53, 84],
+            },
+          ],
+        },
+        {
+          type: "table",
+          title: "Calculated Monthly Task Hours Breakdown (Jan - Dec)",
+          fontSize: isWide ? 7.5 : 8.0,
+          head: [[
+            "Month",
+            "Days",
+            "Monthly Avl (hrs)",
+            ...tasks.map((task) => `${task.name} (hrs)`),
+          ]],
+          body: bodyRows,
+          foot: [footRow],
+          columnStyles: colStyles,
+        },
+        {
+          type: "callout",
+          title: "Calculation Methodology",
+          tone: "info",
+          lines: [
+            `Task-Based Formula: Annual Task Hours / ${daysInYear} days x Days in Month`,
+            `Departments included: ${tasks.map((t) => t.name).join(", ") || "None"}`,
+          ],
+        },
+      ],
+    });
+  };
+
   return (
     <div
       className="glass-panel"
@@ -144,23 +246,38 @@ export const MonthlyTaskBreakdown: React.FC<
 
         <div
           style={{
-            background:
-              "#f1f5f9",
-            padding:
-              "0.35rem 0.75rem",
-            borderRadius: "6px",
-            border:
-              "1px solid #cbd5e1",
-            color:
-              "#0284c7",
-            fontSize: "0.72rem",
+            display: "flex",
+            alignItems: "center",
+            gap: "0.75rem",
+            flexWrap: "wrap",
           }}
         >
-          <strong>
-            Task-Based Formula:
-          </strong>{" "}
-          Annual Task Hours ÷ {daysInYear} ×
-          Days in Month
+          <div
+            style={{
+              background:
+                "#f1f5f9",
+              padding:
+                "0.35rem 0.75rem",
+              borderRadius: "6px",
+              border:
+                "1px solid #cbd5e1",
+              color:
+                "#0284c7",
+              fontSize: "0.72rem",
+            }}
+          >
+            <strong>
+              Task-Based Formula:
+            </strong>{" "}
+            Annual Task Hours ÷ {daysInYear} ×
+            Days in Month
+          </div>
+
+          <DownloadPDFButton
+            onExport={handleExportMonthlyBreakdownPdf}
+            label="Download PDF"
+            title="Download Capacity Planning Summary as PDF"
+          />
         </div>
       </div>
 

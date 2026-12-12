@@ -1,6 +1,8 @@
 import React from 'react';
 import { BenchmarkItem } from '../lib/api';
 import { BarChart3, Target, ShieldAlert } from 'lucide-react';
+import { DownloadPDFButton } from './common/DownloadPDFButton';
+import { exportPdfReport } from '../utils/pdfExport';
 
 interface BenchmarksViewProps {
   benchmarks: BenchmarkItem[];
@@ -15,15 +17,141 @@ export const BenchmarksView: React.FC<BenchmarksViewProps> = ({ benchmarks }) =>
     { id: 5, department: 'plating', name: 'Surface Plating Unit', target_utilization: 80.0, max_threshold: 88.0, historical_baseline: 75.0, description: 'Chemical & electroplating throughput target.' }
   ];
 
+  const handleExportBenchmarksPdf = async () => {
+    const count = defaultBenchmarks.length || 1;
+    const avgTarget = (
+      defaultBenchmarks.reduce((sum, b) => sum + Number(b.target_utilization || 0), 0) / count
+    ).toFixed(1);
+    const avgMax = (
+      defaultBenchmarks.reduce((sum, b) => sum + Number(b.max_threshold || 0), 0) / count
+    ).toFixed(1);
+    const avgBaseline = (
+      defaultBenchmarks.reduce((sum, b) => sum + Number(b.historical_baseline || 0), 0) / count
+    ).toFixed(1);
+
+    const rows = defaultBenchmarks.map((item, idx) => {
+      const targetVsBase = (item.target_utilization - item.historical_baseline).toFixed(1);
+      const headroom = (item.max_threshold - item.target_utilization).toFixed(1);
+      return [
+        idx + 1,
+        item.name,
+        item.department.toUpperCase(),
+        `${item.target_utilization}%`,
+        `${item.max_threshold}%`,
+        `${item.historical_baseline}%`,
+        `+${targetVsBase}% / +${headroom}%`,
+        'Active Rule',
+        item.description || '—',
+      ];
+    });
+
+    await exportPdfReport({
+      title: 'Department Capacity Benchmarks & Target Thresholds',
+      subtitle: 'Configured utilization targets, bottleneck risk thresholds, and historical performance baselines.',
+      fileName: 'SMS_Department_Benchmarks_Report.pdf',
+      reportId: 'BENCH-TARGETS',
+      orientation: 'portrait',
+      planningPeriod: 'Enterprise Plant Standards',
+      filters: [
+        { label: 'Data Source', value: benchmarks.length > 0 ? 'Central Database' : 'Default Plant Benchmarks' },
+        { label: 'Active Rules', value: String(defaultBenchmarks.length) },
+      ],
+      sections: [
+        {
+          type: 'kpiGrid',
+          title: 'Benchmark Comparison Summary',
+          columns: 4,
+          items: [
+            {
+              label: 'Departments Tracked',
+              value: `${defaultBenchmarks.length}`,
+              subtext: 'Active benchmark rules',
+              accentColor: [2, 132, 199],
+            },
+            {
+              label: 'Avg Target Utilization',
+              value: `${avgTarget}%`,
+              subtext: 'Planned optimal load',
+              accentColor: [5, 150, 105],
+            },
+            {
+              label: 'Avg Max Risk Threshold',
+              value: `${avgMax}%`,
+              subtext: 'Bottleneck alert ceiling',
+              accentColor: [217, 119, 6],
+            },
+            {
+              label: 'Avg Historical Baseline',
+              value: `${avgBaseline}%`,
+              subtext: 'Prior plant average',
+              accentColor: [15, 53, 84],
+            },
+          ],
+        },
+        {
+          type: 'table',
+          title: 'Department Capacity Benchmarks Comparison',
+          fontSize: 7.8,
+          cellPadding: 2.0,
+          head: [[
+            '#',
+            'Department / Unit Name',
+            'Code',
+            'Target Util.',
+            'Max Risk',
+            'Hist. Baseline',
+            'Target vs Base / Buffer',
+            'Status',
+            'Description',
+          ]],
+          body: rows,
+          foot: [[
+            '',
+            'AVERAGE ACROSS UNITS',
+            `${defaultBenchmarks.length} Units`,
+            `${avgTarget}%`,
+            `${avgMax}%`,
+            `${avgBaseline}%`,
+            '',
+            'All Active',
+            '',
+          ]],
+          columnStyles: {
+            0: { halign: 'center', cellWidth: 8 },
+            1: { fontStyle: 'bold', cellWidth: 34 },
+            2: { halign: 'center', cellWidth: 16 },
+            3: { halign: 'right', fontStyle: 'bold', cellWidth: 16 },
+            4: { halign: 'right', cellWidth: 16 },
+            5: { halign: 'right', cellWidth: 18 },
+            6: { halign: 'center', cellWidth: 24 },
+            7: { halign: 'center', cellWidth: 16 },
+            8: { cellWidth: 38 },
+          },
+        },
+      ],
+    });
+  };
+
   return (
     <div className="glass-panel" style={{ padding: '2rem' }}>
-      <h3 style={{ fontSize: '1.25rem', fontWeight: 800, marginBottom: '0.4rem', display: 'flex', alignItems: 'center', gap: '0.6rem', color: 'var(--text-main)' }}>
-        <BarChart3 color="var(--accent-cyan)" size={24} />
-        Department Capacity Benchmarks & Targets
-      </h3>
-      <p style={{ fontSize: '0.825rem', color: 'var(--text-muted)', marginBottom: '2rem' }}>
-        Configured target thresholds stored in Central Database and synced across planning validation pipelines.
-      </p>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '1rem', marginBottom: '2rem' }}>
+        <div>
+          <h3 style={{ fontSize: '1.25rem', fontWeight: 800, marginBottom: '0.4rem', display: 'flex', alignItems: 'center', gap: '0.6rem', color: 'var(--text-main)' }}>
+            <BarChart3 color="var(--accent-cyan)" size={24} />
+            Department Capacity Benchmarks & Targets
+          </h3>
+          <p style={{ fontSize: '0.825rem', color: 'var(--text-muted)', margin: 0 }}>
+            Configured target thresholds stored in Central Database and synced across planning validation pipelines.
+          </p>
+        </div>
+
+        <DownloadPDFButton
+          onExport={handleExportBenchmarksPdf}
+          label="Download PDF"
+          disabled={defaultBenchmarks.length === 0}
+          title="Download Department Capacity Benchmarks comparison report as PDF"
+        />
+      </div>
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '1.5rem' }}>
         {defaultBenchmarks.map((item) => (

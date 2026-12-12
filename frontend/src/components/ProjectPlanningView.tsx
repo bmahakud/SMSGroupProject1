@@ -24,6 +24,8 @@ import {
 import { ProjectDetailsModal } from './ProjectDetailsModal';
 import TaskScheduleSlider from './TaskScheduleSlider';
 import { fetchBackendProjects, authenticatedFetch, getApiBaseUrl } from '../lib/api';
+import { DownloadPDFButton } from './common/DownloadPDFButton';
+import { exportPdfReport } from '../utils/pdfExport';
 
 interface Project {
   id: string;
@@ -651,6 +653,183 @@ export const ProjectPlanningView: React.FC<
         Math.max(max, Number(project.serialNo) || 0),
       0
     ) + 1;
+
+  const handleExportProjectsPdf = async () => {
+    const allProjects: any[] = projects;
+    const totalPlannedHrs = allProjects.reduce(
+      (sum, p) => sum + (Number(p.plannedHours ?? p.total_planned_hours) || 0),
+      0
+    );
+    const totalEqWeight = allProjects.reduce(
+      (sum, p) => sum + (Number(p.equipmentWeight ?? p.equipment_weight) || 0),
+      0
+    );
+    const totalFabWeight = allProjects.reduce(
+      (sum, p) => sum + (Number(p.fabricationWeight ?? p.fabrication_weight) || 0),
+      0
+    );
+
+    const rows = allProjects.map((project: any, idx: number) => {
+      const cName =
+        project.customer_name ||
+        project.customerName ||
+        project.project_name ||
+        project.projectName ||
+        '—';
+      const pName = project.project_name || project.projectName || '';
+      const wbs =
+        project.wbs_no ||
+        project.wbsNo ||
+        project.project_number ||
+        project.projectNumber ||
+        '—';
+      const pNum = project.project_number || project.projectNumber || '';
+      const pCode = project.project_code || project.projectCode || '—';
+      const soNo = project.so_no || project.soNo || '—';
+      const soItems = project.so_line_items || project.soLineItems || '—';
+      const eqName = project.equipmentName || project.equipment_name || '—';
+      const eqW = project.equipmentWeight || project.equipment_weight;
+      const fabW = project.fabricationWeight || project.fabrication_weight;
+      const manager = project.projectManager || project.project_manager || '—';
+      const taskDisplay =
+        Array.isArray(project.tasks) && project.tasks.length > 0
+          ? project.tasks.map((t: any) => t.task_name || t.name || 'Task').join(', ')
+          : project.task || '—';
+      const loc = project.location || '—';
+      const zeroDate = formatDisplayDate(project.startDate || project.zero_date);
+      const cdd = formatDisplayDate(project.endDate || project.cdd);
+      const edd = formatDisplayDate(project.edd || project.edd_date);
+      const hours = Number(project.plannedHours ?? project.total_planned_hours ?? 0);
+
+      const customerCell =
+        pName && pName !== cName ? `${cName}\n(Project: ${pName})` : cName;
+      const wbsCell =
+        pNum && pNum !== wbs && pNum !== pCode ? `${wbs}\n(No: ${pNum})` : wbs;
+
+      return [
+        Number(project.serialNo) || idx + 1,
+        customerCell,
+        wbsCell,
+        soNo,
+        soItems,
+        pCode,
+        eqName,
+        eqW ? `${Number(eqW).toLocaleString()} kg` : '—',
+        fabW ? `${Number(fabW).toLocaleString()} kg` : '—',
+        manager,
+        taskDisplay,
+        loc,
+        zeroDate,
+        cdd,
+        edd,
+        hours.toLocaleString(),
+        project.priority || 'Medium',
+        project.status || 'Planned',
+      ];
+    });
+
+    await exportPdfReport({
+      title: 'Project Planning Master Schedule & Workload Report',
+      subtitle: 'Complete list of all planned projects, sales order references, weights, milestones, and allocated hours.',
+      fileName: 'SMS_Project_Planning_All_Records.pdf',
+      reportId: 'PRJ-PLAN-ALL',
+      orientation: 'landscape',
+      planningPeriod: 'All Active Planning Horizons',
+      filters: [
+        { label: 'Export Scope', value: `All ${allProjects.length} Project Record(s) (Full Dataset)` },
+        { label: 'UI Page Size', value: `${PROJECTS_PER_PAGE} per page (Pagination bypassed for PDF)` },
+      ],
+      sections: [
+        {
+          type: 'kpiGrid',
+          title: 'Portfolio Summary',
+          columns: 4,
+          items: [
+            {
+              label: 'Total Projects',
+              value: `${allProjects.length}`,
+              subtext: 'All recorded projects',
+              accentColor: [2, 132, 199],
+            },
+            {
+              label: 'Total Planned Hours',
+              value: `${totalPlannedHrs.toLocaleString()} hrs`,
+              subtext: 'Across all project tasks',
+              accentColor: [5, 150, 105],
+            },
+            {
+              label: 'Total Equipment Weight',
+              value: `${totalEqWeight.toLocaleString()} kg`,
+              subtext: 'Sum of equipment weights',
+              accentColor: [37, 99, 235],
+            },
+            {
+              label: 'Total Fabrication Weight',
+              value: `${totalFabWeight.toLocaleString()} kg`,
+              subtext: 'Sum of fabrication weights',
+              accentColor: [15, 53, 84],
+            },
+          ],
+        },
+        {
+          type: 'table',
+          title: `Project Planning Records (${allProjects.length})`,
+          fontSize: 6.0,
+          cellPadding: 1.1,
+          head: [[
+            'S.No.',
+            'Customer / Project Name',
+            'WBS / Project No.',
+            'SO No.',
+            'SO Line Items',
+            'Project Code',
+            'Equipment Name',
+            'Eq. Wt',
+            'Fab. Wt',
+            'Manager',
+            'Task(s)',
+            'Location',
+            'Zero Date',
+            'CDD',
+            'EDD',
+            'Hours',
+            'Priority',
+            'Status',
+          ]],
+          body: rows,
+          foot: [[
+            '',
+            `TOTAL (${allProjects.length} Projects)`,
+            '',
+            '',
+            '',
+            '',
+            '',
+            `${totalEqWeight.toLocaleString()} kg`,
+            `${totalFabWeight.toLocaleString()} kg`,
+            '',
+            '',
+            '',
+            '',
+            '',
+            '',
+            `${totalPlannedHrs.toLocaleString()} hrs`,
+            '',
+            '',
+          ]],
+          columnStyles: {
+            0: { halign: 'center', cellWidth: 8 },
+            1: { fontStyle: 'bold' },
+            7: { halign: 'right' },
+            8: { halign: 'right' },
+            15: { halign: 'right', fontStyle: 'bold' },
+            16: { halign: 'center' },
+            17: { halign: 'center' },
+          },
+        },
+      ],
+    });
+  };
 
   /*
    * ============================================================
@@ -3441,6 +3620,9 @@ export const ProjectPlanningView: React.FC<
                 'center',
               marginBottom:
                 '1rem',
+              flexWrap:
+                'wrap',
+              gap: '0.75rem',
             }}
           >
             <div>
@@ -3474,6 +3656,13 @@ export const ProjectPlanningView: React.FC<
                   : ''}
               </span>
             </div>
+
+            <DownloadPDFButton
+              onExport={handleExportProjectsPdf}
+              label={`Download PDF (All ${projects.length})`}
+              disabled={projects.length === 0}
+              title="Download all project planning records as a landscape PDF"
+            />
           </div>
 
           <div

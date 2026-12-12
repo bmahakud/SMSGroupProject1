@@ -1,6 +1,8 @@
 import React from 'react';
 import { PlanningVersion } from '../lib/api';
 import { History, FileText, CheckCircle, Clock } from 'lucide-react';
+import { DownloadPDFButton } from './common/DownloadPDFButton';
+import { exportPdfReport } from '../utils/pdfExport';
 
 interface HistoryViewProps {
   versions: PlanningVersion[];
@@ -8,6 +10,112 @@ interface HistoryViewProps {
 }
 
 export const HistoryView: React.FC<HistoryViewProps> = ({ versions, onSelectVersion }) => {
+  const formatDate = (dateStr?: string) => {
+    if (!dateStr) return '—';
+    const dt = new Date(dateStr);
+    if (isNaN(dt.getTime())) return dateStr;
+    return dt.toLocaleDateString('en-GB', {
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric',
+    });
+  };
+
+  const handleExportHistoryPdf = async () => {
+    const validatedCount = versions.filter(
+      (v) => String(v.status).toLowerCase() === 'validated'
+    ).length;
+
+    const rows = versions.map((ver, idx) => [
+      idx + 1,
+      ver.version_id,
+      ver.month_name,
+      ver.horizon || '—',
+      formatDate(ver.upload_date),
+      ver.uploaded_by || '—',
+      ver.file_name || '—',
+      ver.file_size || '—',
+      ver.status || 'Validated',
+      `${ver.processing_time_ms ?? 0} ms`,
+      ver.validation_warnings && ver.validation_warnings.length > 0
+        ? ver.validation_warnings.join('; ')
+        : 'None',
+    ]);
+
+    await exportPdfReport({
+      title: 'Planning Version History & Audit Log',
+      subtitle: 'Complete list of stored enterprise capacity planning versions, ingestion metadata, and validation results.',
+      fileName: 'SMS_Planning_Version_History.pdf',
+      reportId: 'HIST-ALL-VERSIONS',
+      orientation: 'landscape',
+      planningPeriod: 'All Stored Versions',
+      filters: [
+        { label: 'Total Versions', value: String(versions.length) },
+        { label: 'Validated Versions', value: String(validatedCount) },
+      ],
+      sections: [
+        {
+          type: 'kpiGrid',
+          title: 'Version Repository Summary',
+          columns: 3,
+          items: [
+            {
+              label: 'Total Stored Versions',
+              value: `${versions.length}`,
+              subtext: 'All historical snapshots',
+              accentColor: [2, 132, 199],
+            },
+            {
+              label: 'Validated Versions',
+              value: `${validatedCount}`,
+              subtext: 'Passed capacity checks',
+              accentColor: [5, 150, 105],
+            },
+            {
+              label: 'Latest Version',
+              value: versions[0]?.version_id || 'N/A',
+              subtext: versions[0]?.month_name || '—',
+              accentColor: [15, 53, 84],
+            },
+          ],
+        },
+        {
+          type: 'table',
+          title: `Stored Planning Versions (${versions.length})`,
+          fontSize: 7.2,
+          cellPadding: 1.6,
+          head: [[
+            '#',
+            'Version ID',
+            'Planning Month',
+            'Horizon',
+            'Upload Date',
+            'Uploaded By',
+            'File Name',
+            'Size',
+            'Status',
+            'Validation',
+            'Warnings / Notes',
+          ]],
+          body: rows,
+          columnStyles: {
+            0: { halign: 'center', cellWidth: 8 },
+            1: { fontStyle: 'bold', cellWidth: 26 },
+            2: { cellWidth: 22 },
+            3: { cellWidth: 26 },
+            4: { cellWidth: 20 },
+            5: { cellWidth: 28 },
+            6: { cellWidth: 38 },
+            7: { halign: 'right', cellWidth: 14 },
+            8: { halign: 'center', cellWidth: 18 },
+            9: { halign: 'right', cellWidth: 18 },
+            10: { cellWidth: 55 },
+          },
+        },
+      ],
+    });
+  };
+
   return (
     <div className="glass-panel" style={{ padding: '2rem' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.75rem' }}>
@@ -21,8 +129,17 @@ export const HistoryView: React.FC<HistoryViewProps> = ({ versions, onSelectVers
           </p>
         </div>
 
-        <div style={{ background: 'rgba(0, 210, 255, 0.1)', color: 'var(--accent-cyan)', padding: '0.4rem 0.85rem', borderRadius: '20px', fontSize: '0.75rem', fontWeight: 600, border: '1px solid rgba(0, 210, 255, 0.3)' }}>
-          {versions.length} Version(s) Stored
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
+          <div style={{ background: 'rgba(0, 210, 255, 0.1)', color: 'var(--accent-cyan)', padding: '0.4rem 0.85rem', borderRadius: '20px', fontSize: '0.75rem', fontWeight: 600, border: '1px solid rgba(0, 210, 255, 0.3)' }}>
+            {versions.length} Version(s) Stored
+          </div>
+
+          <DownloadPDFButton
+            onExport={handleExportHistoryPdf}
+            label="Download PDF"
+            disabled={versions.length === 0}
+            title="Download all planning version history records as PDF"
+          />
         </div>
       </div>
 
