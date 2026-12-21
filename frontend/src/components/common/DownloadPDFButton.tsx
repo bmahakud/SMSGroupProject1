@@ -52,15 +52,15 @@ export const DownloadPDFButton: React.FC<DownloadPDFButtonProps> = ({
       ? {
           background: isDisabled
             ? '#94a3b8'
-            : 'linear-gradient(135deg, #0f3554, #0284c7)',
+            : 'linear-gradient(135deg, #ea580c, #c2410c)',
           color: '#ffffff',
           border: 'none',
-          boxShadow: isDisabled ? 'none' : '0 2px 8px rgba(2, 132, 199, 0.25)',
+          boxShadow: isDisabled ? 'none' : '0 2px 8px rgba(234, 88, 12, 0.25)',
         }
       : {
           background: isDisabled ? '#f1f5f9' : '#ffffff',
-          color: isDisabled ? '#94a3b8' : '#0f3554',
-          border: `1px solid ${isDisabled ? '#cbd5e1' : '#0284c7'}`,
+          color: isDisabled ? '#94a3b8' : '#0f2942',
+          border: `1px solid ${isDisabled ? '#cbd5e1' : '#ea580c'}`,
           boxShadow: '0 1px 3px rgba(15, 23, 42, 0.06)',
         };
 

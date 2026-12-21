@@ -418,7 +418,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ version }) => {
         <div className="chart-header">
           <div>
             <h3 style={{ fontSize: '1.15rem', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '0.5rem', color: 'var(--text-main)' }}>
-              <BarChart2 size={20} color="var(--accent-cyan)" />
+              <BarChart2 size={20} color="#EA580C" />
               Production Capacity Utilization & Department Breakdown
             </h3>
             <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: '0.2rem' }}>
@@ -453,7 +453,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ version }) => {
 
           if (!imageErrors[selectedDept]) {
             return (
-              <div style={{ marginTop: '1rem', width: '100%', overflow: 'hidden', background: '#ffffff', borderRadius: '10px', border: '1px solid var(--border-color)', boxShadow: '0 4px 20px rgba(0, 0, 0, 0.25)' }}>
+              <div style={{ width: '100%', overflow: 'hidden', background: '#ffffff', borderRadius: '6px' }}>
                 <img 
                   key={`${selectedDept}-${version?.upload_date || ''}`}
                   src={fullImgSrc} 

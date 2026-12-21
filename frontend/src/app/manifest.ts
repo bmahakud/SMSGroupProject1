@@ -2,13 +2,14 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "SMS Group",
+    name: "SMS Group | Capacity Planning",
     short_name: "SMS Capacity",
-    description: "SMS Group Capacity Planning and Production Management System.",
+    description:
+      "An intelligent platform for production capacity planning, project management, resource allocation and operational analytics.",
     start_url: "/",
     display: "standalone",
-    background_color: "#ebe9e4",
-    theme_color: "#0f172a",
+    background_color: "#F8FAFC",
+    theme_color: "#164E63",
     icons: [
       {
         src: "/favicon.ico",

@@ -57,7 +57,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           <h1 style={{ fontSize: '0.85rem', color: '#e2e8f0', fontWeight: 600, letterSpacing: '0.05em', marginTop: '0.2rem' }}>
             Capacity Planning
           </h1>
-          <span style={{ fontSize: '0.65rem', color: isAdmin ? '#38bdf8' : '#34d399', fontWeight: 700 }}>
+          <span style={{ fontSize: '0.65rem', color: isAdmin ? '#fb923c' : '#34d399', fontWeight: 700 }}>
             {isAdmin ? 'ENTERPRISE PLANT (ADMIN)' : 'VIEW ONLY PORTAL'}
           </span>
         </div>
@@ -93,12 +93,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
       <div className="sidebar-footer">
         {currentUser && (
           <div className="user-profile-badge">
-            <div className="avatar-circle" style={{ background: isAdmin ? 'linear-gradient(135deg, #0284c7, #2563eb)' : 'linear-gradient(135deg, #475569, #334155)' }}>
+            <div className="avatar-circle" style={{ background: isAdmin ? 'linear-gradient(135deg, #0f2942, #ea580c)' : 'linear-gradient(135deg, #475569, #334155)' }}>
               {getInitials(currentUser.name || currentUser.username)}
             </div>
             <div className="user-info">
               <span className="user-name">{currentUser.name || currentUser.username}</span>
-              <span className="user-role" style={{ color: isAdmin ? '#38bdf8' : '#34d399', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '4px' }}>
+              <span className="user-role" style={{ color: isAdmin ? '#fb923c' : '#34d399', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '4px' }}>
                 {!isAdmin && <Eye size={12} />}
                 {isAdmin ? 'Administrator' : 'User (View Only)'}
               </span>
@@ -108,11 +108,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem', marginTop: '0.25rem', marginBottom: '0.75rem' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', fontSize: '0.75rem', color: '#94a3b8' }}>
-            <ShieldCheck size={15} color={isAdmin ? '#38bdf8' : '#34d399'} />
+            <ShieldCheck size={15} color={isAdmin ? '#fb923c' : '#34d399'} />
             <span>{isAdmin ? 'Admin Auth Granted' : 'Read-Only Permission'}</span>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', fontSize: '0.75rem', color: '#94a3b8' }}>
-            <Cpu size={15} color="#38bdf8" />
+            <Cpu size={15} color="#fb923c" />
             <span>Capacity Engine v2.4</span>
           </div>
         </div>

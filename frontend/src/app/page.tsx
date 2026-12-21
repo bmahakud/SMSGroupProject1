@@ -9,8 +9,7 @@ import { SummaryView } from "../components/SummaryView";
 import { HistoryView } from '../components/HistoryView';
 import { BenchmarksView } from '../components/BenchmarksView';
 import { ProjectPlanningView } from '../components/ProjectPlanningView';
-import { LoginView } from '../components/LoginView';
-import { SmsGroupLogo } from '../components/SmsGroupLogo';
+import { LandingPage } from '../components/LandingPage';
 import { 
   fetchPlanningVersions, 
   fetchLatestPlanningVersion, 
@@ -201,23 +200,6 @@ export default function Home() {
     }
   }, [currentView, isAuthenticated]);
 
-  const handleLoginSuccess = (
-    user: AuthUser,
-    access: string,
-    refresh: string
-  ) => {
-    setCurrentUser(user);
-    setIsAuthenticated(true);
-
-    try {
-      localStorage.setItem("access", access);
-      localStorage.setItem("refresh", refresh);
-      localStorage.setItem("sms_user", JSON.stringify(user));
-    } catch (e) {
-      console.warn("LocalStorage save failed:", e);
-    }
-  };
-
   const handleLogout = async () => {
     setIsAuthenticated(false);
     setCurrentUser(null);
@@ -238,17 +220,33 @@ export default function Home() {
 
   if (isInitializing) {
     return (
-      <div className="login-container">
-        <div style={{ color: 'var(--text-dim)', fontSize: '0.9rem', display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-          <span className="spinner-sm" />
-          Initializing SMS Group System...
-        </div>
+      <div
+        style={{
+          minHeight: '100vh',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          background: '#F8FAFC',
+          color: '#0F172A',
+          fontSize: '0.92rem',
+          fontWeight: 600,
+          gap: '0.75rem',
+        }}
+      >
+        <span
+          className="spinner-sm"
+          style={{
+            borderColor: 'rgba(15, 23, 42, 0.2)',
+            borderTopColor: '#EA580C',
+          }}
+        />
+        Initializing SMS Group Capacity Planning...
       </div>
     );
   }
 
   if (!isAuthenticated) {
-    return <LoginView onLoginSuccess={handleLoginSuccess} />;
+    return <LandingPage />;
   }
 
   return (
@@ -262,15 +260,12 @@ export default function Home() {
 
       <main className="main-content">
         <header className="top-header">
-          <div className="header-title" style={{ display: 'flex', alignItems: 'center', gap: '1.25rem' }}>
-            <SmsGroupLogo height={38} textColor="#0f172a" />
-            <div style={{ borderLeft: '1px solid var(--border-color)', paddingLeft: '1.25rem' }}>
-              <h2>SMS Capacity Planning Platform</h2>
-              <p>SMS Group Enterprise Plant — 12 Month Capacity Horizon</p>
-            </div>
+          <div className="header-title">
+            <h2>SMS Capacity Planning Platform</h2>
+            <p>SMS Group Enterprise Plant — 12 Month Capacity Horizon</p>
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
             <div className="status-indicator">
               <div className="dot-online" />
               <span>{apiConnected ? 'System Operational' : 'Offline Mode'}</span>
@@ -283,10 +278,10 @@ export default function Home() {
               padding: '0.35rem 0.75rem',
               borderRadius: '20px',
               fontSize: '0.75rem',
-              fontWeight: 600,
-              background: isAdmin ? 'rgba(0, 210, 255, 0.12)' : 'rgba(0, 230, 118, 0.12)',
-              color: isAdmin ? 'var(--accent-cyan)' : 'var(--accent-emerald)',
-              border: `1px solid ${isAdmin ? 'rgba(0, 210, 255, 0.3)' : 'rgba(0, 230, 118, 0.3)'}`
+              fontWeight: 700,
+              background: isAdmin ? '#fff7ed' : '#ecfdf5',
+              color: isAdmin ? '#c2410c' : '#059669',
+              border: `1px solid ${isAdmin ? '#fed7aa' : '#a7f3d0'}`
             }}>
               <span>{isAdmin ? '🛡️ Administrator' : '👁️ User (View Only)'}</span>
             </div>
@@ -301,35 +296,37 @@ export default function Home() {
           </div>
         </header>
 
-        {currentView === 'dashboard' && (
-          <DashboardView version={selectedVersion} />
-        )}
+        <div style={{ padding: '1.75rem 2rem', flex: 1 }}>
+          {currentView === 'dashboard' && (
+            <DashboardView version={selectedVersion} />
+          )}
 
-        {currentView === 'upload' && (
-          <UploadView onUploadSuccess={handleUploadSuccess} />
-        )}
+          {currentView === 'upload' && (
+            <UploadView onUploadSuccess={handleUploadSuccess} />
+          )}
 
-        {currentView === "capacity-planning" && (
-          <CapacityPlanningView onCalculationResultChange={setManualCalculationResult} />
-        )}
+          {currentView === "capacity-planning" && (
+            <CapacityPlanningView onCalculationResultChange={setManualCalculationResult} />
+          )}
 
-        {currentView === "project-planning" && (
-          <ProjectPlanningView />
-        )}
+          {currentView === "project-planning" && (
+            <ProjectPlanningView />
+          )}
 
-        {currentView === "summary" && (
-  <SummaryView
-    calculationResult={manualCalculationResult}
-    onCalculationResultLoaded={setManualCalculationResult}
-  />
-)}
-        {currentView === 'history' && (
-          <HistoryView versions={versions} onSelectVersion={handleSelectVersion} />
-        )}
+          {currentView === "summary" && (
+            <SummaryView
+              calculationResult={manualCalculationResult}
+              onCalculationResultLoaded={setManualCalculationResult}
+            />
+          )}
+          {currentView === 'history' && (
+            <HistoryView versions={versions} onSelectVersion={handleSelectVersion} />
+          )}
 
-        {currentView === 'benchmarks' && (
-          <BenchmarksView benchmarks={benchmarks} />
-        )}
+          {currentView === 'benchmarks' && (
+            <BenchmarksView benchmarks={benchmarks} />
+          )}
+        </div>
       </main>
     </div>
   );

@@ -1,0 +1,1029 @@
+.pageWrapper {
+  min-height: 100vh;
+  background-color: #ffffff;
+  color: #0f172a;
+  font-family: var(--font-inter), 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-style: italic;
+  font-variation-settings: 'opsz' 18;
+  overflow-x: hidden;
+  scroll-behavior: smooth;
+}
+
+.container {
+  width: 100%;
+  max-width: 1220px;
+  margin: 0 auto;
+  padding: 0 1.5rem;
+}
+
+/* ============================================================================
+   TOP UTILITY BAR + STICKY NAVIGATION BAR (MATCHING REFERENCE HEADER)
+   ============================================================================ */
+.headerWrapper {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: 0 2px 14px rgba(15, 23, 42, 0.08);
+}
+
+.topUtilityBar {
+  background: #18181b;
+  color: #e4e4e7;
+  font-size: 0.78rem;
+  border-bottom: 1px solid #27272a;
+}
+
+.topUtilityInner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 38px;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.topUtilityLeft {
+  display: flex;
+  align-items: center;
+  gap: 1.4rem;
+  flex-wrap: wrap;
+}
+
+.topUtilityItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: #d4d4d8;
+  font-weight: 500;
+}
+
+.topUtilityRight {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.topUtilityTag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.22rem 0.65rem;
+  background: #27272a;
+  border: 1px solid #3f3f46;
+  color: #f4f4f5;
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-decoration: none;
+  border-radius: 3px;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.topUtilityTag:hover {
+  background: #ea580c;
+  border-color: #ea580c;
+  color: #ffffff;
+}
+
+.navbar {
+  background: #ffffff;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.navInner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 70px;
+  gap: 1.5rem;
+}
+
+.brandGroup {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  text-decoration: none;
+  flex-shrink: 0;
+}
+
+.brandDivider {
+  width: 1px;
+  height: 26px;
+  background: #cbd5e1;
+}
+
+.brandProduct {
+  font-size: 0.98rem;
+  font-weight: 800;
+  color: #0f2942;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+.navDesktop {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.navLink {
+  color: #334155;
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-decoration: none;
+  padding: 0.55rem 0.95rem;
+  border-radius: 4px;
+  transition: color 0.2s ease, background 0.2s ease;
+  white-space: nowrap;
+}
+
+.navLink:hover {
+  color: #ea580c;
+  background: #fff7ed;
+}
+
+.navLinkActive {
+  background: #18181b;
+  color: #ffffff;
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-decoration: none;
+  padding: 0.55rem 1.05rem;
+  border-radius: 4px;
+  white-space: nowrap;
+  transition: background 0.2s ease;
+}
+
+.navLinkActive:hover {
+  background: #0f2942;
+  color: #ffffff;
+}
+
+.navLoginBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  background: #ea580c;
+  color: #ffffff;
+  padding: 0.6rem 1.35rem;
+  border-radius: 4px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-decoration: none;
+  margin-left: 0.65rem;
+  box-shadow: 0 4px 12px rgba(234, 88, 12, 0.25);
+  transition: background 0.2s ease, transform 0.2s ease;
+  white-space: nowrap;
+}
+
+.navLoginBtn:hover {
+  background: #c2410c;
+  transform: translateY(-1px);
+}
+
+.mobileMenuBtn {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 4px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #0f2942;
+  cursor: pointer;
+}
+
+.mobileMenuDrawer {
+  display: none;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding: 1rem 1.5rem 1.4rem;
+  background: #ffffff;
+  border-top: 1px solid #e2e8f0;
+}
+
+.mobileMenuLink {
+  padding: 0.7rem 0.75rem;
+  color: #1e293b;
+  font-weight: 600;
+  font-size: 0.95rem;
+  text-decoration: none;
+  border-radius: 4px;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.mobileMenuLink:hover {
+  background: #fff7ed;
+  color: #ea580c;
+}
+
+/* ============================================================================
+   SECTION 2: FULL-WIDTH INDUSTRIAL HERO BANNER WITH OVERLAID FRAMED CALLOUT
+   ============================================================================ */
+.heroBanner {
+  position: relative;
+  width: 100%;
+  min-height: 520px;
+  display: flex;
+  align-items: center;
+  background: #0f172a;
+  overflow: hidden;
+}
+
+.heroBgImg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+}
+
+.heroBgOverlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(15, 23, 42, 0.25) 0%,
+    rgba(15, 23, 42, 0.45) 55%,
+    rgba(15, 23, 42, 0.65) 100%
+  );
+}
+
+.heroContentRow {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  justify-content: flex-end;
+  padding: 3.5rem 0;
+}
+
+.heroOverlayBoxWrap {
+  position: relative;
+  width: 100%;
+  max-width: 500px;
+}
+
+.heroOverlayCornerAccent {
+  display: none;
+}
+
+.heroOverlayCard {
+  position: relative;
+  background: rgba(15, 23, 42, 0.84);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(234, 88, 12, 0.7);
+  border-radius: 10px;
+  padding: 2.5rem 2.25rem;
+  text-align: center;
+  box-shadow: 0 22px 50px rgba(0, 0, 0, 0.35);
+}
+
+.heroBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: #fb923c;
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  margin-bottom: 0.85rem;
+}
+
+.heroHeading {
+  font-size: clamp(2.1rem, 3.8vw, 3rem);
+  font-weight: 800;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+  color: #ffffff;
+  margin-bottom: 1rem;
+}
+
+.heroHeadingAccent {
+  color: #f97316;
+}
+
+.heroSubtitle {
+  font-size: 0.98rem;
+  line-height: 1.65;
+  color: #e2e8f0;
+  margin: 0 auto 1.75rem;
+  max-width: 410px;
+}
+
+.heroActions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.85rem;
+}
+
+.primaryCtaBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  background: #ea580c;
+  color: #ffffff;
+  padding: 0.8rem 1.6rem;
+  border-radius: 4px;
+  font-size: 0.94rem;
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: 0 8px 20px rgba(234, 88, 12, 0.35);
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.primaryCtaBtn:hover {
+  background: #c2410c;
+  transform: translateY(-1px);
+}
+
+.secondaryCtaBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+  border: 1.5px solid rgba(255, 255, 255, 0.45);
+  padding: 0.78rem 1.45rem;
+  border-radius: 4px;
+  font-size: 0.92rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.secondaryCtaBtn:hover {
+  background: #ffffff;
+  border-color: #ffffff;
+  color: #0f172a;
+}
+
+/* ============================================================================
+   SECTION 3: FEATURES / WHY CHOOSE US SPLIT SECTION (MATCHING REFERENCE)
+   ============================================================================ */
+.featuresSection {
+  padding: 5rem 0;
+  background: #ffffff;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.featuresSplitGrid {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 3.5rem;
+  align-items: center;
+}
+
+.sectionEyebrowPlain {
+  display: block;
+  font-size: 0.82rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #ea580c;
+  margin-bottom: 0.4rem;
+}
+
+.featuresHeading {
+  font-size: clamp(1.75rem, 2.8vw, 2.25rem);
+  font-weight: 800;
+  color: #0f172a;
+  letter-spacing: -0.02em;
+  line-height: 1.18;
+  margin-bottom: 2rem;
+  text-transform: uppercase;
+}
+
+.featuresList {
+  display: flex;
+  flex-direction: column;
+  gap: 1.6rem;
+}
+
+.featureListItem {
+  display: flex;
+  align-items: flex-start;
+  gap: 1.15rem;
+}
+
+.featureCircleIcon {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 1.5px solid #fdba74;
+  background: #fff7ed;
+  color: #ea580c;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.featureListItem:hover .featureCircleIcon {
+  background: #ea580c;
+  border-color: #ea580c;
+  color: #ffffff;
+}
+
+.featureItemTitle {
+  font-size: 1.08rem;
+  font-weight: 800;
+  color: #0f172a;
+  margin-bottom: 0.35rem;
+}
+
+.featureItemDesc {
+  font-size: 0.92rem;
+  line-height: 1.6;
+  color: #475569;
+}
+
+.featuresImageWrap {
+  position: relative;
+  padding-right: 16px;
+  padding-bottom: 16px;
+}
+
+.featuresOrangeBackdrop {
+  position: absolute;
+  top: 28px;
+  right: 0;
+  bottom: 0;
+  left: 36px;
+  background: #ea580c;
+  z-index: 1;
+}
+
+.featuresImageFrame {
+  position: relative;
+  z-index: 2;
+  overflow: hidden;
+  border: 1px solid #cbd5e1;
+  box-shadow: 0 20px 45px rgba(15, 23, 42, 0.16);
+  background: #0f172a;
+}
+
+.featuresImage {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  display: block;
+}
+
+/* ============================================================================
+   SHARED SECTION HEADERS (SHOWCASE, WORKFLOW, BENEFITS)
+   ============================================================================ */
+.sectionLight {
+  padding: 5rem 0;
+  background: #f8fafc;
+}
+
+.sectionWhite {
+  padding: 5rem 0;
+  background: #ffffff;
+  border-top: 1px solid #e2e8f0;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.sectionHeaderCenter {
+  text-align: center;
+  max-width: 680px;
+  margin: 0 auto 3.25rem;
+}
+
+.sectionEyebrow {
+  display: inline-block;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #c2410c;
+  background: #fff7ed;
+  border: 1px solid #fed7aa;
+  padding: 0.35rem 0.85rem;
+  border-radius: 4px;
+  margin-bottom: 0.85rem;
+}
+
+.sectionTitle {
+  font-size: clamp(1.8rem, 3vw, 2.4rem);
+  font-weight: 800;
+  color: #0f172a;
+  letter-spacing: -0.025em;
+  line-height: 1.18;
+  margin-bottom: 0.75rem;
+}
+
+.sectionSubtitle {
+  font-size: 1rem;
+  line-height: 1.6;
+  color: #475569;
+}
+
+/* ============================================================================
+   SECTION 4: VISUAL PRODUCT SHOWCASE
+   ============================================================================ */
+.showcaseFrame {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  box-shadow: 0 18px 45px rgba(15, 23, 42, 0.08);
+  overflow: hidden;
+}
+
+.showcaseTopBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.95rem 1.5rem;
+  background: #0f172a;
+  border-bottom: 1px solid #1e293b;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.windowDots {
+  display: none;
+}
+
+.windowDot {
+  display: none;
+}
+
+.showcaseAppTitle {
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: #f8fafc;
+}
+
+.showcaseSampleTag {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #c2410c;
+  background: #fff7ed;
+  border: 1px solid #fed7aa;
+  padding: 0.25rem 0.65rem;
+  border-radius: 6px;
+}
+
+.showcaseBody {
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  background: #f8fafc;
+}
+
+.showcaseMainGrid {
+  display: grid;
+  grid-template-columns: 1.45fr 1fr;
+  gap: 1.25rem;
+  align-items: stretch;
+}
+
+.showcasePanel {
+  background: #ffffff;
+  border-radius: 10px;
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+}
+
+.showcasePanelHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.85rem;
+}
+
+.showcasePanelTitle {
+  font-size: 0.92rem;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.showcaseChartImg {
+  width: 100%;
+  height: auto;
+  border-radius: 6px;
+  display: block;
+}
+
+.deptList {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.95rem;
+  flex: 1;
+}
+
+.deptRowHeader {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: #1e293b;
+  margin-bottom: 0.35rem;
+}
+
+.deptRowPct {
+  color: #ea580c;
+}
+
+.deptBarBg {
+  width: 100%;
+  height: 9px;
+  background: #e2e8f0;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.deptBarFill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #0f2942, #334155, #ea580c);
+}
+
+.showcaseTableWrap {
+  overflow-x: auto;
+}
+
+.showcaseTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.82rem;
+}
+
+.showcaseTable th {
+  text-align: left;
+  padding: 0.65rem 0.8rem;
+  background: #f1f5f9;
+  color: #0f2942;
+  font-weight: 800;
+  font-size: 0.75rem;
+  border-bottom: 1px solid #cbd5e1;
+  white-space: nowrap;
+}
+
+.showcaseTable td {
+  padding: 0.7rem 0.8rem;
+  border-bottom: 1px solid #e2e8f0;
+  color: #334155;
+  white-space: nowrap;
+}
+
+.statusPill {
+  display: inline-block;
+  padding: 0.2rem 0.6rem;
+  border-radius: 4px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  background: #f1f5f9;
+  color: #0f2942;
+  border: 1px solid #cbd5e1;
+}
+
+/* ============================================================================
+   SECTION 5: HOW IT WORKS (3-STEP WORKFLOW)
+   ============================================================================ */
+.workflowGrid {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2rem;
+}
+
+.workflowStepCard {
+  position: relative;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 2rem 1.65rem;
+  text-align: center;
+  box-shadow: 0 4px 18px rgba(15, 23, 42, 0.04);
+  transition: transform 0.25s ease, border-color 0.25s ease;
+  z-index: 2;
+}
+
+.workflowStepCard:hover {
+  transform: translateY(-4px);
+  border-color: #ea580c;
+}
+
+.workflowConnector {
+  position: absolute;
+  top: 3.35rem;
+  left: 16%;
+  right: 16%;
+  height: 2px;
+  background: linear-gradient(90deg, #0f2942, #ea580c, #0f2942);
+  z-index: 1;
+}
+
+.stepNumberCircle {
+  width: 56px;
+  height: 56px;
+  margin: 0 auto 1.15rem;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #18181b, #0f2942);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 10px 22px rgba(15, 23, 42, 0.22);
+}
+
+.stepTag {
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: #ea580c;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 0.4rem;
+}
+
+.stepTitle {
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: #0f172a;
+  margin-bottom: 0.5rem;
+}
+
+.stepDesc {
+  font-size: 0.92rem;
+  color: #475569;
+  line-height: 1.55;
+}
+
+/* ============================================================================
+   SECTION 6: BENEFITS SECTION
+   ============================================================================ */
+.benefitsGrid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1.5rem;
+}
+
+.benefitCard {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-top: 3px solid #0f2942;
+  border-radius: 10px;
+  padding: 1.75rem 1.5rem;
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+.benefitCard:hover {
+  transform: translateY(-4px);
+  border-top-color: #ea580c;
+  box-shadow: 0 14px 32px rgba(15, 23, 42, 0.09);
+}
+
+.benefitIconLarge {
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: #fff7ed;
+  border: 1.5px solid #fdba74;
+  color: #ea580c;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 1.2rem;
+}
+
+.benefitTitle {
+  font-size: 1.06rem;
+  font-weight: 800;
+  color: #0f172a;
+  margin-bottom: 0.5rem;
+}
+
+.benefitDesc {
+  font-size: 0.88rem;
+  line-height: 1.55;
+  color: #475569;
+}
+
+/* ============================================================================
+   SECTION 7: CALL TO ACTION SECTION
+   ============================================================================ */
+.ctaSection {
+  padding: 4.75rem 0;
+  background:
+    radial-gradient(circle at 85% 20%, rgba(234, 88, 12, 0.22), transparent 42%),
+    radial-gradient(circle at 15% 80%, rgba(15, 41, 66, 0.65), transparent 48%),
+    #18181b;
+  color: #ffffff;
+}
+
+.ctaInner {
+  text-align: center;
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+.ctaHeading {
+  font-size: clamp(1.9rem, 3.2vw, 2.7rem);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  color: #ffffff;
+  margin-bottom: 1rem;
+  line-height: 1.15;
+}
+
+.ctaSubtext {
+  font-size: 1.08rem;
+  line-height: 1.6;
+  color: #cbd5e1;
+  margin-bottom: 2.1rem;
+}
+
+.ctaAccessBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  background: #ea580c;
+  color: #ffffff;
+  padding: 0.95rem 2.1rem;
+  border-radius: 4px;
+  font-size: 1rem;
+  font-weight: 800;
+  text-decoration: none;
+  box-shadow: 0 12px 30px rgba(234, 88, 12, 0.35);
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+
+.ctaAccessBtn:hover {
+  transform: translateY(-2px);
+  background: #c2410c;
+}
+
+/* ============================================================================
+   SECTION 8: FOOTER
+   ============================================================================ */
+.footer {
+  background: #ffffff;
+  border-top: 1px solid #e2e8f0;
+  padding: 3.5rem 0 2rem;
+}
+
+.footerGrid {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr 1fr;
+  gap: 2.5rem;
+  padding-bottom: 2.5rem;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.footerBrandRow {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  margin-bottom: 1rem;
+}
+
+.footerDesc {
+  font-size: 0.9rem;
+  line-height: 1.6;
+  color: #475569;
+  max-width: 360px;
+}
+
+.footerHeading {
+  font-size: 0.85rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #0f2942;
+  margin-bottom: 1rem;
+}
+
+.footerLinksList {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.footerLink {
+  color: #475569;
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+
+.footerLink:hover {
+  color: #ea580c;
+}
+
+.footerPortalInfo {
+  font-size: 0.88rem;
+  line-height: 1.6;
+  color: #475569;
+  margin-bottom: 1rem;
+}
+
+.footerBottom {
+  padding-top: 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+  font-size: 0.82rem;
+  color: #64748b;
+}
+
+/* ============================================================================
+   RESPONSIVE BREAKPOINTS
+   ============================================================================ */
+@media (max-width: 1080px) {
+  .featuresSplitGrid,
+  .showcaseMainGrid {
+    grid-template-columns: 1fr;
+    gap: 2.5rem;
+  }
+
+  .benefitsGrid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 860px) {
+  .topUtilityBar {
+    display: none;
+  }
+
+  .navDesktop {
+    display: none;
+  }
+
+  .mobileMenuBtn {
+    display: inline-flex;
+  }
+
+  .mobileMenuDrawer {
+    display: flex;
+  }
+
+  .heroContentRow {
+    justify-content: center;
+  }
+
+  .workflowConnector {
+    display: none;
+  }
+
+  .workflowGrid {
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+  }
+
+  .footerGrid {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+  }
+}
+
+@media (max-width: 600px) {
+  .heroBanner {
+    min-height: 440px;
+  }
+
+  .heroOverlayCard {
+    padding: 1.75rem 1.25rem;
+  }
+
+  .heroOverlayCornerAccent {
+    display: none;
+  }
+
+  .featuresSection,
+  .sectionLight,
+  .sectionWhite,
+  .ctaSection {
+    padding: 3.5rem 0;
+  }
+
+  .benefitsGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .brandDivider,
+  .brandProduct {
+    display: none;
+  }
+}
